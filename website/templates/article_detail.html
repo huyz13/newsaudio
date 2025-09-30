@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} - News Audio{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <article>
+            <h1 class="mb-4 fw-bold text-primary">{{ article.title }}</h1>
+            <div class="mb-3">
+                <span class="badge bg-primary bg-gradient">{{ article.category.name }}</span>
+                <small class="text-muted ms-2">
+                    <i class="fas fa-calendar-alt me-1"></i>{{ article.created_at.strftime('%d/%m/%Y %H:%M') }}
+                </small>
+                <div class="mt-2">
+                    <span class="badge bg-info"><i class="fas fa-eye"></i> {{ article.view_count }} lượt xem</span>
+                    <span class="badge bg-success"><i class="fas fa-headphones"></i> {{ article.listen_count }} lượt nghe</span>
+                </div>
+            </div>
+            {% if article.image_url %}
+            <img src="{{ article.image_url }}" class="img-fluid mb-4 rounded-4 shadow-sm" alt="{{ article.title }}">
+            {% endif %}
+            <div class="mb-4">
+                <button onclick="playArticleAudio({{ article.id }}, this)" class="btn btn-lg btn-primary rounded-pill px-4 shadow">
+                    <i class="fas fa-headphones-alt me-2"></i>Nghe bài viết
+                </button>
+            </div>
+            <div id="audio-player-{{ article.id }}" style="display: none;" class="mb-4">
+                <audio controls class="w-100">
+                    <source src="" type="audio/wav">
+                    Trình duyệt của bạn không hỗ trợ audio.
+                </audio>
+            </div>
+            <div class="article-content fs-5 lh-lg" style="text-align: justify;">
+                {{ article.content|safe }}
+            </div>
+        </article>
+        {% if current_user.is_authenticated %}
+        <div class="mt-5">
+            <h4 class="fw-bold text-primary mb-3"><i class="fas fa-comments me-2"></i>Bình luận</h4>
+            <form action="{{ url_for('add_comment', article_id=article.id) }}" method="POST" class="mb-4">
+                <div class="mb-3">
+                    <textarea name="content" class="form-control rounded-4" rows="3" required placeholder="Nhập bình luận..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-success rounded-pill px-4"><i class="fas fa-paper-plane me-2"></i>Gửi bình luận</button>
+            </form>
+        </div>
+        {% endif %}
+        {% if comments %}
+        <div class="mt-4">
+            {% for comment in comments %}
+            <div class="card mb-3 shadow-sm border-0 rounded-4">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted"><i class="fas fa-user me-1"></i>{{ comment.author.username }}</h6>
+                    <p class="card-text">{{ comment.content }}</p>
+                    <small class="text-muted"><i class="fas fa-clock me-1"></i>{{ comment.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tts.js') }}"></script>
+<script>
+function playArticleAudio(articleId, button) {
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tạo audio...';
+    fetch(`/generate_audio/${articleId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.audio_data) {
+                const audioPlayer = document.getElementById(`audio-player-${articleId}`);
+                const audio = audioPlayer.querySelector('audio');
+                audio.src = data.audio_data;
+                audioPlayer.style.display = 'block';
+                audio.play();
+            } else {
+                alert('Không thể tạo audio. Vui lòng thử lại.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Có lỗi xảy ra khi tạo audio.');
+        })
+        .finally(() => {
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-headphones-alt me-2"></i>Nghe bài viết';
+        });
+}
+</script>
+{% endblock %} 

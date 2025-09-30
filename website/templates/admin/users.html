@@ -1,0 +1,52 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Quản lý người dùng</h2>
+    <a href="{{ url_for('admin_create_user') }}" class="btn btn-primary mb-3">Thêm người dùng</a>
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên đăng nhập</th>
+                <th>Email</th>
+                <th>Quyền</th>
+                <th>Ngày tạo</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    <form action="{{ url_for('admin_change_user_role', user_id=user.id) }}" method="post" style="display:inline-block;">
+                        <select name="role" onchange="this.form.submit()" class="form-select form-select-sm" {% if user.id == current_user.id %}disabled{% endif %}>
+                            <option value="user" {% if user.role == 'user' %}selected{% endif %}>User</option>
+                            <option value="writer" {% if user.role == 'writer' %}selected{% endif %}>Writer</option>
+                            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+                        </select>
+                    </form>
+                </td>
+                <td>{{ user.created_at.strftime('%d/%m/%Y') if user.created_at else '' }}</td>
+                <td>
+                    <a href="{{ url_for('admin_edit_user', user_id=user.id) }}" class="btn btn-warning btn-sm">Sửa</a>
+                    <form action="{{ url_for('admin_delete_user', user_id=user.id) }}" method="post" style="display:inline-block;" onsubmit="return confirm('Bạn chắc chắn muốn xóa?');">
+                        <button type="submit" class="btn btn-danger btn-sm" {% if user.id == current_user.id %}disabled{% endif %}>Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block head %}
+<link href="{{ url_for('static', filename='css/admin.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %} 

@@ -1,0 +1,64 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý bài viết - Admin{% endblock %}
+{% block head %}
+<link href="{{ url_for('static', filename='css/admin.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Quản lý bài viết</h2>
+    <a href="{{ url_for('admin_create_article') }}" class="btn btn-primary mb-3">Thêm bài viết</a>
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tiêu đề</th>
+                <th>Danh mục</th>
+                <th>Tác giả</th>
+                <th>Lượt xem</th>
+                <th>Lượt nghe</th>
+                <th>Tổng bình luận</th>
+                <th>Ngày tạo</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for article in articles %}
+            <tr>
+                <td>{{ article.id }}</td>
+                <td><a href="{{ url_for('article_detail', id=article.id) }}">{{ article.title }}</a></td>
+                <td>{{ article.category.name }}</td>
+                <td>{{ article.author.username }}</td>
+                <td>{{ article.view_count }}</td>
+                <td>{{ article.listen_count }}</td>
+                <td>{{ article.comments|length }}</td>
+                <td>{{ article.created_at.strftime('%d/%m/%Y') if article.created_at else '' }}</td>
+                <td>
+                    <a href="{{ url_for('admin_edit_article', id=article.id) }}" class="btn btn-warning btn-sm">Sửa</a>
+                    <form action="{{ url_for('admin_delete_article', id=article.id) }}" method="post" style="display:inline-block;" onsubmit="return confirm('Bạn chắc chắn muốn xóa?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+<script>
+function deleteArticle(articleId, articleTitle) {
+    document.getElementById('articleTitle').textContent = articleTitle;
+    document.getElementById('deleteForm').action = '/admin/article/delete/' + articleId;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+// Enable tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle=\"tooltip\"]'));
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+  return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+</script>
+{% endblock %} 

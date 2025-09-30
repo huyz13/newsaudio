@@ -1,0 +1,24 @@
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>STT</th>
+            <th>Tiêu đề</th>
+            <th>Lượt đọc</th>
+            <th>Lượt nghe</th>
+            <th>Tác giả</th>
+            <th>Ngày tạo</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for article in articles %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><a href="{{ url_for('article_detail', id=article.id) }}">{{ article.title }}</a></td>
+            <td>{{ article.view_count }}</td>
+            <td>{{ article.listen_count }}</td>
+            <td>{{ article.author.username if article.author else '' }}</td>
+            <td>{{ article.created_at.strftime('%d/%m/%Y') if article.created_at else '' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table> 

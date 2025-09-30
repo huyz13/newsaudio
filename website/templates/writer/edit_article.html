@@ -1,0 +1,34 @@
+{% extends 'writer/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Sửa bài viết</h2>
+    <form method="post">
+        <div class="mb-3">
+            <label for="title" class="form-label">Tiêu đề</label>
+            <input type="text" class="form-control" id="title" name="title" value="{{ article.title }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="summary" class="form-label">Tóm tắt</label>
+            <input type="text" class="form-control" id="summary" name="summary" value="{{ article.summary }}">
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">Nội dung</label>
+            <textarea class="form-control" id="content" name="content" rows="8" required>{{ article.content }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label for="category_id" class="form-label">Danh mục</label>
+            <select class="form-select" id="category_id" name="category_id">
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if article.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="image_url" class="form-label">Ảnh đại diện (URL)</label>
+            <input type="text" class="form-control" id="image_url" name="image_url" value="{{ article.image_url }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        <a href="{{ url_for('writer_articles') }}" class="btn btn-secondary">Quay lại</a>
+    </form>
+</div>
+{% endblock %} 

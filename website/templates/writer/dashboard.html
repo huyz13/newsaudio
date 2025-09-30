@@ -1,0 +1,18 @@
+{% extends 'writer/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Bảng điều khiển người viết báo</h2>
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Tổng số bài viết của bạn</h5>
+                    <p class="card-text display-6">{{ current_user.articles|length }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a href="{{ url_for('writer_create_article') }}" class="btn btn-success">Đăng bài mới</a>
+    <a href="{{ url_for('writer_articles') }}" class="btn btn-info">Quản lý bài viết của tôi</a>
+</div>
+{% endblock %} 

@@ -1,0 +1,113 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản trị - News Audio{% endblock %}
+{% block head %}
+<link href="{{ url_for('static', filename='css/admin.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body text-center">
+                    <h3 class="card-title">Tổng số bài viết</h3>
+                    <p class="card-text display-4">{{ total_articles }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body text-center">
+                    <h3 class="card-title">Tổng số người dùng</h3>
+                    <p class="card-text display-4">{{ total_users }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label for="rank-period" class="form-label">Chọn khoảng thời gian xếp hạng:</label>
+            <select id="rank-period" class="form-select">
+                <option value="day">Ngày</option>
+                <option value="week">Tuần</option>
+                <option value="month">Tháng</option>
+                <option value="year">Năm</option>
+                <option value="all" selected>Tất cả</option>
+            </select>
+        </div>
+    </div>
+    <h3 class="mt-4">Xếp hạng bài viết theo lượt đọc</h3>
+    <div id="rank-viewed-table">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tiêu đề</th>
+                    <th>Lượt đọc</th>
+                    <th>Ngày tạo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in top_viewed %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><a href="{{ url_for('article_detail', id=article.id) }}">{{ article.title }}</a></td>
+                    <td>{{ article.view_count }}</td>
+                    <td>{{ article.created_at.strftime('%d/%m/%Y') if article.created_at else '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <h3 class="mt-4">Xếp hạng bài viết theo lượt nghe</h3>
+    <div id="rank-listened-table">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tiêu đề</th>
+                    <th>Lượt nghe</th>
+                    <th>Ngày tạo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in top_listened %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><a href="{{ url_for('article_detail', id=article.id) }}">{{ article.title }}</a></td>
+                    <td>{{ article.listen_count }}</td>
+                    <td>{{ article.created_at.strftime('%d/%m/%Y') if article.created_at else '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('rank-period').addEventListener('change', function() {
+    const period = this.value;
+    fetch(`/admin/rank_data?period=${period}`)
+        .then(res => res.json())
+        .then(data => {
+            // Cập nhật bảng lượt đọc
+            let html = `<table class=\"table table-striped\"><thead><tr><th>STT</th><th>Tiêu đề</th><th>Lượt đọc</th><th>Ngày tạo</th></tr></thead><tbody>`;
+            data.top_viewed.forEach((article, idx) => {
+                html += `<tr><td>${idx+1}</td><td><a href='/article/${article.id}'>${article.title}</a></td><td>${article.view_count}</td><td>${article.created_at}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById('rank-viewed-table').innerHTML = html;
+            // Cập nhật bảng lượt nghe
+            let html2 = `<table class=\"table table-striped\"><thead><tr><th>STT</th><th>Tiêu đề</th><th>Lượt nghe</th><th>Ngày tạo</th></tr></thead><tbody>`;
+            data.top_listened.forEach((article, idx) => {
+                html2 += `<tr><td>${idx+1}</td><td><a href='/article/${article.id}'>${article.title}</a></td><td>${article.listen_count}</td><td>${article.created_at}</td></tr>`;
+            });
+            html2 += `</tbody></table>`;
+            document.getElementById('rank-listened-table').innerHTML = html2;
+        });
+});
+</script>
+{% endblock %} 

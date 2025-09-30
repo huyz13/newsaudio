@@ -1,0 +1,114 @@
+/* Responsive styles */
+
+/* Large devices (desktops, less than 1200px) */
+@media (max-width: 1199.98px) {
+    .container {
+        max-width: 960px;
+    }
+}
+
+/* Medium devices (tablets, less than 992px) */
+@media (max-width: 991.98px) {
+    .container {
+        max-width: 720px;
+    }
+    
+    /* Header */
+    .navbar-brand {
+        font-size: 1.5rem;
+    }
+    
+    /* Article cards */
+    .article-card {
+        margin-bottom: 1.5rem;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+        margin-top: 2rem;
+    }
+}
+
+/* Small devices (landscape phones, less than 768px) */
+@media (max-width: 767.98px) {
+    .container {
+        max-width: 540px;
+    }
+    
+    /* Header */
+    .navbar-nav {
+        margin-top: 1rem;
+    }
+    
+    /* Article detail */
+    .article-header h1 {
+        font-size: 1.75rem;
+    }
+    
+    /* Comments */
+    .comment-form {
+        margin-top: 1.5rem;
+    }
+    
+    /* Admin dashboard */
+    .admin-stats {
+        flex-direction: column;
+    }
+    
+    .stat-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Extra small devices (portrait phones, less than 576px) */
+@media (max-width: 575.98px) {
+    /* Header */
+    .navbar-brand {
+        font-size: 1.25rem;
+    }
+    
+    /* Article cards */
+    .article-card .card-title {
+        font-size: 1.25rem;
+    }
+    
+    /* Article detail */
+    .article-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .article-meta {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    /* Forms */
+    .form-container {
+        padding: 1rem;
+    }
+    
+    /* Admin tables */
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+/* Print styles */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    
+    .article-content {
+        font-size: 12pt;
+    }
+    
+    a[href]:after {
+        content: " (" attr(href) ")";
+    }
+}

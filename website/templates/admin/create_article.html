@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Tạo bài viết mới{% endblock %}
+{% block head %}
+<link href="{{ url_for('static', filename='css/admin.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white rounded-top">
+                    <h3 class="mb-0"><i class="fas fa-plus-circle me-2"></i> Tạo bài viết mới</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-bold">Tiêu đề <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="summary" class="form-label fw-bold">Tóm tắt</label>
+                            <textarea class="form-control" id="summary" name="summary" rows="3" placeholder="Nhập tóm tắt ngắn gọn về bài viết..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="category_id" class="form-label fw-bold">Danh mục <span class="text-danger">*</span></label>
+                            <select class="form-select" id="category_id" name="category_id" required>
+                                <option value="">Chọn danh mục</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="image_url" class="form-label fw-bold">URL hình ảnh</label>
+                            <input type="url" class="form-control" id="image_url" name="image_url" placeholder="https://example.com/image.jpg">
+                            <div class="form-text">Để trống nếu không có hình ảnh</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="content" class="form-label fw-bold">Nội dung <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="content" name="content" rows="15" required placeholder="Nhập nội dung bài viết..."></textarea>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin_articles') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-save me-2"></i> Tạo bài viết
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Preview image when URL is entered
+document.getElementById('image_url').addEventListener('blur', function() {
+    const url = this.value;
+    const preview = document.getElementById('image_preview');
+    
+    if (preview) {
+        preview.remove();
+    }
+    
+    if (url) {
+        const img = document.createElement('img');
+        img.id = 'image_preview';
+        img.src = url;
+        img.className = 'img-thumbnail mt-2';
+        img.style.maxWidth = '200px';
+        img.style.maxHeight = '200px';
+        img.onerror = function() {
+            this.style.display = 'none';
+        };
+        this.parentNode.appendChild(img);
+    }
+});
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %} 
